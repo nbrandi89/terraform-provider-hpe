@@ -148,6 +148,29 @@ func TestValueToAnyObject(t *testing.T) {
 			},
 			wantErr: false,
 		},
+		// Regression test: a known object whose numeric attribute is
+		// unknown at plan time (e.g. it comes from a variable, a
+		// for_each/count reference, or a computed expression) used to
+		// panic with a nil pointer dereference in the NumberValue case
+		// (ValueBigFloat() returns nil for unknown values), instead of
+		// being handled the same way as a null value.
+		"object with unknown number attribute": {
+			input: types.ObjectValueMust(
+				map[string]attr.Type{
+					"name":       types.StringType,
+					"templateId": types.NumberType,
+				},
+				map[string]attr.Value{
+					"name":       types.StringValue("test"),
+					"templateId": types.NumberUnknown(),
+				},
+			),
+			expected: map[string]any{
+				"name":       "test",
+				"templateId": nil,
+			},
+			wantErr: false,
+		},
 		"deeply nested object": {
 			input: types.ObjectValueMust(
 				map[string]attr.Type{
@@ -268,6 +291,26 @@ func TestValueToAnyPrimitives(t *testing.T) {
 		},
 		"null float64": {
 			input:    types.Float64Null(),
+			expected: nil,
+			wantErr:  false,
+		},
+		"unknown string": {
+			input:    types.StringUnknown(),
+			expected: nil,
+			wantErr:  false,
+		},
+		"unknown bool": {
+			input:    types.BoolUnknown(),
+			expected: nil,
+			wantErr:  false,
+		},
+		"unknown number": {
+			input:    types.NumberUnknown(),
+			expected: nil,
+			wantErr:  false,
+		},
+		"unknown float64": {
+			input:    types.Float64Unknown(),
 			expected: nil,
 			wantErr:  false,
 		},

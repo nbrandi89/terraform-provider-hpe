@@ -17,6 +17,9 @@ func ValueToAny(ctx context.Context, v attr.Value) (any, error) {
 	if v == nil || v.IsNull() {
 		return nil, nil
 	}
+	if v.IsUnknown() {
+		return nil, nil
+	}
 
 	switch val := v.(type) {
 	case basetypes.StringValue:
